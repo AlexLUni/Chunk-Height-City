@@ -1,92 +1,90 @@
-export const CHUNKS = [
+const RAW_CHUNKS = [
   {
     chunk: '0:0',
-    position: [-122.41712, 37.78572],
-    elevation: 110,
+    x: 0,
+    y: 0,
+    z: 110,
     biome: 'river',
-    state: 'loaded',
-    stateLabel: 'Ready',
-    biomeColor: [82, 168, 255],
-    stateColor: [81, 196, 120]
+    biomeColor: [82, 168, 255]
   },
   {
     chunk: '1:0',
-    position: [-122.41669, 37.78572],
-    elevation: 180,
+    x: 1,
+    y: 0,
+    z: 180,
     biome: 'plains',
-    state: 'loaded',
-    stateLabel: 'Ready',
-    biomeColor: [122, 214, 255],
-    stateColor: [81, 196, 120]
+    biomeColor: [122, 214, 255]
   },
   {
     chunk: '2:0',
-    position: [-122.41626, 37.78572],
-    elevation: 135,
+    x: 2,
+    y: 0,
+    z: 135,
     biome: 'mesa',
-    state: 'loading',
-    stateLabel: 'Streaming',
-    biomeColor: [245, 194, 92],
-    stateColor: [255, 179, 71]
+    biomeColor: [245, 194, 92]
   },
   {
     chunk: '0:1',
-    position: [-122.41712, 37.7853],
-    elevation: 260,
+    x: 0,
+    y: 1,
+    z: 260,
     biome: 'forest',
-    state: 'loaded',
-    stateLabel: 'Ready',
-    biomeColor: [64, 201, 145],
-    stateColor: [81, 196, 120]
+    biomeColor: [64, 201, 145]
   },
   {
     chunk: '1:1',
-    position: [-122.41669, 37.7853],
-    elevation: 340,
+    x: 1,
+    y: 1,
+    z: 340,
     biome: 'end',
-    state: 'priority',
-    stateLabel: 'Priority',
-    biomeColor: [108, 132, 255],
-    stateColor: [176, 123, 255]
+    biomeColor: [108, 132, 255]
   },
   {
     chunk: '2:1',
-    position: [-122.41626, 37.7853],
-    elevation: 220,
+    x: 2,
+    y: 1,
+    z: 220,
     biome: 'nether',
-    state: 'loading',
-    stateLabel: 'Streaming',
-    biomeColor: [255, 141, 107],
-    stateColor: [255, 179, 71]
+    biomeColor: [255, 141, 107]
   },
   {
     chunk: '0:2',
-    position: [-122.41712, 37.78488],
-    elevation: 150,
+    x: 0,
+    y: 2,
+    z: 150,
     biome: 'swamp',
-    state: 'loaded',
-    stateLabel: 'Ready',
-    biomeColor: [112, 232, 189],
-    stateColor: [81, 196, 120]
+    biomeColor: [112, 232, 189]
   },
   {
     chunk: '1:2',
-    position: [-122.41669, 37.78488],
-    elevation: 290,
+    x: 1,
+    y: 2,
+    z: 290,
     biome: 'desert',
-    state: 'priority',
-    stateLabel: 'Priority',
-    biomeColor: [255, 205, 107],
-    stateColor: [176, 123, 255]
+    biomeColor: [255, 205, 107]
   },
   {
     chunk: '2:2',
-    position: [-122.41626, 37.78488],
-    elevation: 190,
+    x: 2,
+    y: 2,
+    z: 190,
     biome: 'ocean',
-    state: 'missing',
-    stateLabel: 'Missing',
-    biomeColor: [111, 186, 255],
-    stateColor: [255, 92, 92]
+    biomeColor: [111, 186, 255]
   }
 ];
+
+const chunkIds = new Set(RAW_CHUNKS.map((chunk) => chunk.chunk)); //чтобы быстро проверять соседей
+
+const neighborOffsets = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1]
+]; //берем соседей только по сторонам
+
+export const CHUNKS = RAW_CHUNKS.map((chunk) => ({
+  ...chunk,
+  neighbors: neighborOffsets
+    .map(([dx, dy]) => `${chunk.x + dx}:${chunk.y + dy}`)
+    .filter((chunkId) => chunkIds.has(chunkId))
+}));
