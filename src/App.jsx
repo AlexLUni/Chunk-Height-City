@@ -1,10 +1,55 @@
 import {useState} from 'react'; //состояние для react controls
 import {DeckGL} from '@deck.gl/react'; //основной компонент deck.gl
 import {OrbitView, COORDINATE_SYSTEM} from '@deck.gl/core'; //3d view и явные xyz координаты
-import {ColumnLayer} from '@deck.gl/layers'; //слой для 3d колонок
+import {ColumnLayer, LineLayer} from '@deck.gl/layers'; //слои для колонок и линий
 import {CHUNKS} from './mockChunks'; //временные чанки вынесли отдельно
 
 const ORBIT_VIEW = new OrbitView(); //теперь сцена не карта, а обычный 3d view
+const GRID_Z = 0.02; //слегка поднимаем линии над полом
+
+const GRID_MIN_X = Math.min(...CHUNKS.map((chunk) => chunk.x)) - 0.5; //левая граница сетки
+const GRID_MAX_X = Math.max(...CHUNKS.map((chunk) => chunk.x)) + 0.5; //правая граница сетки
+const GRID_MIN_Y = Math.min(...CHUNKS.map((chunk) => chunk.y)) - 0.5; //нижняя граница сетки
+const GRID_MAX_Y = Math.max(...CHUNKS.map((chunk) => chunk.y)) + 0.5; //верхняя граница сетки
+
+const GRID_LINES = []; //обычные линии сетки
+
+for (let x = GRID_MIN_X; x <= GRID_MAX_X; x += 1) {
+  GRID_LINES.push({
+    id: `grid-x-${x}`,
+    from: [x, GRID_MIN_Y, GRID_Z],
+    to: [x, GRID_MAX_Y, GRID_Z],
+    color: [52, 74, 110],
+    width: 1
+  });
+}
+
+for (let y = GRID_MIN_Y; y <= GRID_MAX_Y; y += 1) {
+  GRID_LINES.push({
+    id: `grid-y-${y}`,
+    from: [GRID_MIN_X, y, GRID_Z],
+    to: [GRID_MAX_X, y, GRID_Z],
+    color: [52, 74, 110],
+    width: 1
+  });
+}
+
+const AXIS_LINES = [
+  {
+    id: 'axis-x',
+    from: [GRID_MIN_X, GRID_MIN_Y, GRID_Z],
+    to: [GRID_MAX_X + 0.35, GRID_MIN_Y, GRID_Z],
+    color: [255, 113, 113],
+    width: 3
+  },
+  {
+    id: 'axis-y',
+    from: [GRID_MIN_X, GRID_MIN_Y, GRID_Z],
+    to: [GRID_MIN_X, GRID_MAX_Y + 0.35, GRID_Z],
+    color: [111, 216, 255],
+    width: 3
+  }
+];
 
 const INITIAL_VIEW_STATE = { //где начинается камера
   target: [1, 1, 0], //смотрим в центр нашей сетки
@@ -71,6 +116,7 @@ function getChunkLineColor(chunk, selectedChunk) {
 export default function App() {
   const [colorMode, setColorMode] = useState('biome'); //текущий режим цвета
   const [selectedChunk, setSelectedChunk] = useState(CHUNKS[4]); //выбранный чанк
+  const [hoveredChunk, setHoveredChunk] = useState(null); //что сейчас под курсором
   const [viewState, setViewState] = useState(INITIAL_VIEW_STATE); //состояние камеры
 
   const rotateCamera = (delta) => { //крутим камеру влево или вправо
@@ -92,12 +138,23 @@ export default function App() {
   };
 
   const layers = [ //сюда складываем слои
+    new LineLayer({
+      id: 'grid-layer', //сетка под чанками
+      data: GRID_LINES,
+      coordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
+      getSourcePosition: (d) => d.from,
+      getTargetPosition: (d) => d.to,
+      getColor: (d) => d.color,
+      getWidth: (d) => d.width,
+      widthUnits: 'pixels'
+    }),
     new ColumnLayer({
       id: 'chunk-layer', //название слоя
       data: CHUNKS, //данные для слоя
       coordinateSystem: COORDINATE_SYSTEM.CARTESIAN, //теперь координаты читаются как x y z
       diskResolution: 4, //делаем форму ближе к квадрату
-      radius: 0.45, //ширина чанка в нашей сетке
+      radius: 0.64, //чтобы квадрат почти заполнял ячейку
+      angle: 45, //поворачиваем квадрат и убираем вид ромба
       elevationScale: 0.01, //сжимаем высоту чтобы сетка не распалась
       extruded: true, //включает 3d высоту
       pickable: true, //можно кликать по чанкам
@@ -112,7 +169,18 @@ export default function App() {
         getFillColor: [colorMode],
         getLineColor: [selectedChunk?.chunk]
       }, //говорим deck.gl когда надо пересчитать цвета
+      onHover: ({object, x, y}) => setHoveredChunk(object ? {chunk: object, x, y} : null), //ховер для tooltip
       onClick: ({object}) => object && setSelectedChunk(object) //клик выбирает чанк
+    }),
+    new LineLayer({
+      id: 'axis-layer', //оси рисуем поверх сетки
+      data: AXIS_LINES,
+      coordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
+      getSourcePosition: (d) => d.from,
+      getTargetPosition: (d) => d.to,
+      getColor: (d) => d.color,
+      getWidth: (d) => d.width,
+      widthUnits: 'pixels'
     })
   ];
   // Массив потому что слоев может быть несколько.
@@ -123,7 +191,7 @@ export default function App() {
         views={ORBIT_VIEW} //включаем обычный 3d view вместо карты
         viewState={viewState} //текущее состояние камеры
         onViewStateChange={({viewState: nextViewState}) => setViewState(nextViewState)} //обновляем камеру после мышки
-        controller //дает управление мышкой
+        controller={{dragMode: 'rotate'}} //мышкой теперь проще именно крутить сцену
         layers={layers} //передаем слои в deck.gl
       />
 
@@ -236,6 +304,12 @@ export default function App() {
           </button>
         </div>
 
+        <div style={{marginTop: 12, fontSize: 'clamp(0.98rem, 0.95vw, 1.08rem)', color: 'rgba(237, 244, 255, 0.68)', lineHeight: 1.45}}>
+          Ось X: красная линия
+          <br />
+          Ось Y: голубая линия
+        </div>
+
         <div style={{marginTop: 22, fontSize: 'clamp(1rem, 1vw, 1.12rem)', color: 'rgba(237, 244, 255, 0.72)'}}>Selected chunk</div>
         <div style={{marginTop: 10, fontSize: 'clamp(1.4rem, 1.3vw, 1.75rem)', fontWeight: 700}}>{selectedChunk.chunk}</div>
         <div style={{marginTop: 12, display: 'grid', gap: 10, fontSize: 'clamp(1.05rem, 1.05vw, 1.18rem)'}}>
@@ -245,6 +319,31 @@ export default function App() {
           <div style={{lineHeight: 1.45}}>Links: {selectedChunk.neighbors.join(', ')}</div>
         </div>
       </div>
+
+      {hoveredChunk ? (
+        <div
+          style={{
+            position: 'fixed',
+            left: Math.max(16, Math.min(hoveredChunk.x + 16, window.innerWidth - 220)),
+            top: Math.max(16, Math.min(hoveredChunk.y + 16, window.innerHeight - 110)),
+            zIndex: 12,
+            minWidth: 180,
+            padding: '12px 14px',
+            borderRadius: 14,
+            border: '1px solid rgba(127, 216, 255, 0.24)',
+            background: 'rgba(7, 14, 24, 0.92)',
+            color: '#edf4ff',
+            boxShadow: '0 12px 40px rgba(0, 0, 0, 0.35)',
+            pointerEvents: 'none',
+            fontSize: 'clamp(0.95rem, 0.95vw, 1.02rem)',
+            lineHeight: 1.45
+          }}
+        >
+          <div style={{fontWeight: 700}}>{hoveredChunk.chunk.chunk}</div>
+          <div>XYZ: {hoveredChunk.chunk.x}, {hoveredChunk.chunk.y}, {hoveredChunk.chunk.z}</div>
+          <div>Neighbors: {hoveredChunk.chunk.neighbors.length}</div>
+        </div>
+      ) : null}
     </div>
   );
 }
