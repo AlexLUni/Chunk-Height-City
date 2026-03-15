@@ -30,7 +30,8 @@ export function HoverTooltip({hoveredChunk}) {
       }}
     >
       <div className="hover-tooltip__title">{hoveredChunk.chunk.chunk}</div>
-      <div>XYZ: {hoveredChunk.chunk.x}, {hoveredChunk.chunk.y}, {hoveredChunk.chunk.z}</div>
+      <div>Coords: {hoveredChunk.chunk.x}, {hoveredChunk.chunk.y}</div>
+      <div>Height: {hoveredChunk.chunk.z}</div>
       <div>Neighbors: {hoveredChunk.chunk.neighbors.length}</div>
     </div>
   );

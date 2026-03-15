@@ -5,6 +5,8 @@ export function buildSceneGuides(chunks) {
   const maxX = Math.max(...chunks.map((chunk) => chunk.x)) + 0.5; //правая граница сетки
   const minY = Math.min(...chunks.map((chunk) => chunk.y)) - 0.5; //нижняя граница сетки
   const maxY = Math.max(...chunks.map((chunk) => chunk.y)) + 0.5; //верхняя граница сетки
+  const span = Math.max(maxX - minX, maxY - minY, 1); //берем самую широкую сторону сцены
+  const center = [(minX + maxX) / 2, (minY + maxY) / 2, 0]; //центр сцены для камеры
 
   const gridLines = []; //обычные линии сетки
 
@@ -13,7 +15,7 @@ export function buildSceneGuides(chunks) {
       id: `grid-x-${x}`,
       from: [x, minY, GRID_Z],
       to: [x, maxY, GRID_Z],
-      color: [52, 74, 110],
+      color: [68, 86, 112],
       width: 1
     });
   }
@@ -23,7 +25,7 @@ export function buildSceneGuides(chunks) {
       id: `grid-y-${y}`,
       from: [minX, y, GRID_Z],
       to: [maxX, y, GRID_Z],
-      color: [52, 74, 110],
+      color: [68, 86, 112],
       width: 1
     });
   }
@@ -45,5 +47,28 @@ export function buildSceneGuides(chunks) {
     }
   ];
 
-  return {gridLines, axisLines};
+  const axisLabels = [
+    {
+      id: 'label-x',
+      position: [maxX + 0.5, minY, 0.08],
+      text: 'X'
+    },
+    {
+      id: 'label-y',
+      position: [minX, maxY + 0.5, 0.08],
+      text: 'Y'
+    }
+  ];
+
+  return {gridLines, axisLines, axisLabels, center, span};
+}
+
+export function getViewStateForChunks(chunks, baseViewState) {
+  const guides = buildSceneGuides(chunks);
+
+  return {
+    ...baseViewState,
+    target: guides.center,
+    zoom: Math.max(3.2, 7.8 - Math.log2(guides.span + 1))
+  };
 }

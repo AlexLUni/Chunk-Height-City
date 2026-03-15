@@ -1,5 +1,5 @@
 import {COORDINATE_SYSTEM} from '@deck.gl/core'; //явно говорим про x y z
-import {ColumnLayer, LineLayer} from '@deck.gl/layers'; //сетка, оси и чанки
+import {ColumnLayer, LineLayer, TextLayer} from '@deck.gl/layers'; //сетка, оси, подписи и чанки
 import {getChunkColor, getChunkLineColor} from './colors'; //цвета сцены
 
 export function createSceneLayers({
@@ -54,6 +54,19 @@ export function createSceneLayers({
       getColor: (d) => d.color,
       getWidth: (d) => d.width,
       widthUnits: 'pixels'
+    }),
+    new TextLayer({
+      id: 'axis-label-layer', //подписи осей прямо в сцене
+      data: guides.axisLabels,
+      coordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
+      billboard: false,
+      getPosition: (d) => d.position,
+      getText: (d) => d.text,
+      getColor: [237, 244, 255, 255],
+      getSize: 18,
+      getTextAnchor: 'middle',
+      getAlignmentBaseline: 'center',
+      sizeUnits: 'pixels'
     })
   ];
 }
