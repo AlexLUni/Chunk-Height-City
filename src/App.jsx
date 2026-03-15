@@ -11,6 +11,7 @@ import {createSceneLayers} from './viewer/create-scene-layers'; //собирае
 const INITIAL_CAMERA = getViewStateForChunks(INITIAL_CHUNKS, INITIAL_VIEW_STATE); //камера под стартовую сцену
 
 export default function App() {
+  const [isPanelOpen, setIsPanelOpen] = useState(false); //открыта ли панель
   const [chunks, setChunks] = useState(INITIAL_CHUNKS); //текущий массив чанков
   const [colorMode, setColorMode] = useState('biome'); //текущий режим цвета
   const [selectedChunk, setSelectedChunk] = useState(INITIAL_CHUNKS[4]); //выбранный чанк
@@ -72,23 +73,34 @@ export default function App() {
         layers={layers} //передаем слои в deck.gl
       />
 
-      <ControlPanel
-        colorMode={colorMode}
-        colorModes={COLOR_MODES}
-        legendItems={legendItems}
-        onColorModeChange={setColorMode}
-        onRotateLeft={() => rotateCamera(-12)}
-        onRotateRight={() => rotateCamera(12)}
-        onTiltUp={() => tiltCamera(6)}
-        onTiltDown={() => tiltCamera(-6)}
-        onResetCamera={resetCamera}
-        chunkCount={chunkCount}
-        onChunkCountChange={setChunkCount}
-        seedCount={seedCount}
-        onSeedCountChange={setSeedCount}
-        onGenerateChunks={handleGenerateChunks}
-        selectedChunk={selectedChunk}
-      />
+      {isPanelOpen ? (
+        <ControlPanel
+          colorMode={colorMode}
+          colorModes={COLOR_MODES}
+          legendItems={legendItems}
+          onColorModeChange={setColorMode}
+          onRotateLeft={() => rotateCamera(-12)}
+          onRotateRight={() => rotateCamera(12)}
+          onTiltUp={() => tiltCamera(6)}
+          onTiltDown={() => tiltCamera(-6)}
+          onResetCamera={resetCamera}
+          chunkCount={chunkCount}
+          onChunkCountChange={setChunkCount}
+          seedCount={seedCount}
+          onSeedCountChange={setSeedCount}
+          onGenerateChunks={handleGenerateChunks}
+          onHide={() => setIsPanelOpen(false)}
+          selectedChunk={selectedChunk}
+        />
+      ) : (
+        <button
+          type="button"
+          className="control-panel-toggle"
+          onClick={() => setIsPanelOpen(true)}
+        >
+          Menu
+        </button>
+      )}
 
       <HoverTooltip hoveredChunk={hoveredChunk} />
     </div>

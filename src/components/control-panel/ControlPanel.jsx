@@ -31,12 +31,25 @@ export function ControlPanel({
   seedCount,
   onSeedCountChange,
   onGenerateChunks,
+  onHide,
   selectedChunk
 }) {
   return (
     <div className="control-panel"> {/*первая react панель*/}
-      <div className="control-panel__eyebrow">3D Chunk Viewer</div>
-      <div className="control-panel__title">Chunk Height City</div>
+      <div className="control-panel__header">
+        <div className="control-panel__heading">
+          <div className="control-panel__eyebrow">3D Chunk Viewer</div>
+          <div className="control-panel__title">Chunk Height City</div>
+        </div>
+
+        <button
+          type="button"
+          className="control-panel__toggle"
+          onClick={onHide}
+        >
+          Hide
+        </button>
+      </div>
 
       <div className="control-panel__section-title">Color Mode</div>
       <div className="control-panel__buttons"> {/*кнопки режимов*/}
@@ -50,7 +63,7 @@ export function ControlPanel({
         ))}
       </div>
 
-      <div className="control-panel__legend"> {/*легенда цветов*/}
+      <div className={`control-panel__legend ${colorMode === 'biome' ? 'is-biome' : ''}`}> {/*легенда цветов*/}
         {legendItems.map((item) => (
           <div key={item.label} className="control-panel__legend-item">
             <span

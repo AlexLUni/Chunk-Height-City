@@ -18,15 +18,15 @@
     --shadow-tooltip: 0 12px 40px rgba(0, 0, 0, 0.35);
     --radius-panel: 1.125rem;
     --radius-tooltip: 0.875rem;
-    --space-panel: 1.625rem;
-    --space-gap: 0.625rem;
-    --space-section: 1.375rem;
-    --font-size-eyebrow: clamp(0.84rem, 0.15vw + 0.8rem, 1.04rem);
-    --font-size-section: clamp(0.96rem, 0.18vw + 0.92rem, 1.12rem);
-    --font-size-body: clamp(1rem, 0.2vw + 0.95rem, 1.18rem);
-    --font-size-button: clamp(0.98rem, 0.16vw + 0.94rem, 1.12rem);
-    --font-size-title: clamp(1.75rem, 0.9vw + 1.5rem, 2.75rem);
-    --font-size-selected: clamp(1.35rem, 0.45vw + 1.22rem, 1.78rem);
+    --space-panel: clamp(0.75rem, 0.36vw + 0.68rem, 1rem);
+    --space-gap: clamp(0.35rem, 0.14vw + 0.32rem, 0.5rem);
+    --space-section: clamp(0.72rem, 0.18vw + 0.68rem, 0.92rem);
+    --font-size-eyebrow: clamp(0.54rem, 0.12vw + 0.5rem, 0.74rem);
+    --font-size-section: clamp(0.7rem, 0.12vw + 0.66rem, 0.86rem);
+    --font-size-body: clamp(0.68rem, 0.14vw + 0.64rem, 0.84rem);
+    --font-size-button: clamp(0.66rem, 0.14vw + 0.62rem, 0.82rem);
+    --font-size-title: clamp(1.02rem, 0.32vw + 0.94rem, 1.5rem);
+    --font-size-selected: clamp(0.82rem, 0.18vw + 0.78rem, 1.04rem);
     --font-family-sans: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   }
 }
