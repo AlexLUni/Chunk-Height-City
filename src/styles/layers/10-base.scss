@@ -1,0 +1,32 @@
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font-family-sans);
+    color: var(--color-panel-text);
+    background:
+      radial-gradient(circle at top, rgba(44, 96, 153, 0.24), transparent 34%),
+      linear-gradient(180deg, var(--color-bg-top) 0%, var(--color-bg-bottom) 100%);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    appearance: none;
+  }
+}

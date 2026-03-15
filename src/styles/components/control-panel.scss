@@ -1,0 +1,98 @@
+@layer components {
+  .control-panel {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 10;
+    width: min(28rem, calc(100vw - 2rem));
+    padding: var(--space-panel);
+    border: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-panel);
+    color: var(--color-panel-text);
+    background: linear-gradient(180deg, var(--color-panel-bg-top) 0%, var(--color-panel-bg-bottom) 100%);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(14px);
+  }
+
+  .control-panel__eyebrow {
+    color: var(--color-panel-accent);
+    font-size: var(--font-size-eyebrow);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .control-panel__title {
+    margin-top: 0.5rem;
+    font-size: var(--font-size-title);
+    font-weight: 700;
+  }
+
+  .control-panel__section-title {
+    margin-top: var(--space-section);
+    color: var(--color-panel-muted);
+    font-size: var(--font-size-section);
+  }
+
+  .control-panel__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-gap);
+    margin-top: 0.625rem;
+  }
+
+  .control-panel__button {
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-button-border);
+    border-radius: 999px;
+    color: var(--color-panel-text);
+    background: var(--color-button-bg);
+    font-size: var(--font-size-button);
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  }
+
+  .control-panel__button:hover {
+    border-color: rgba(127, 216, 255, 0.42);
+    transform: translateY(-1px);
+  }
+
+  .control-panel__button.is-active {
+    background: var(--color-button-bg-active);
+  }
+
+  .control-panel__button.is-accent {
+    background: var(--color-button-bg-accent);
+  }
+
+  .control-panel__axes-note {
+    margin-top: 0.75rem;
+    color: var(--color-panel-soft);
+    font-size: clamp(0.94rem, 0.16vw + 0.9rem, 1.08rem);
+    line-height: 1.45;
+  }
+
+  .control-panel__selected-name {
+    margin-top: 0.625rem;
+    font-size: var(--font-size-selected);
+    font-weight: 700;
+  }
+
+  .control-panel__stats {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+    font-size: var(--font-size-body);
+    min-width: 0;
+  }
+
+  .control-panel__links {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 37.5rem) {
+    .control-panel {
+      padding: 1.125rem;
+    }
+  }
+}

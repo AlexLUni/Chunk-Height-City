@@ -1,0 +1,7 @@
+@layer layout {
+  .app-shell {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, var(--color-bg-top) 0%, var(--color-bg-bottom) 100%);
+  }
+}

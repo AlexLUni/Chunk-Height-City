@@ -1,0 +1,20 @@
+@layer components {
+  .hover-tooltip {
+    position: fixed;
+    z-index: 12;
+    min-width: 11.25rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--color-panel-border);
+    border-radius: var(--radius-tooltip);
+    color: var(--color-panel-text);
+    background: var(--color-tooltip-bg);
+    box-shadow: var(--shadow-tooltip);
+    pointer-events: none;
+    font-size: clamp(0.95rem, 0.12vw + 0.92rem, 1.02rem);
+    line-height: 1.45;
+  }
+
+  .hover-tooltip__title {
+    font-weight: 700;
+  }
+}
