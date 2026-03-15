@@ -52,19 +52,32 @@
     flex: 0 0 auto;
     padding: 0.56rem 0.84rem;
     min-height: 1.95rem;
-    border: 1px solid var(--color-button-border);
+    border: 1px solid rgba(127, 216, 255, 0.72);
     border-radius: 999px;
-    color: var(--color-panel-text);
-    background: rgba(10, 18, 32, 0.88);
-    font-size: clamp(0.72rem, 0.12vw + 1rem, 1.1rem);
-    font-weight: 600;
+    color: #071421;
+    background: linear-gradient(180deg, #9fe6ff 0%, #58c8ff 100%);
+    font-size: clamp(0.78rem, 0.18vw + 0.74rem, 1rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
     line-height: 1.1;
-    box-shadow: var(--shadow-panel);
+    box-shadow:
+      0 0 0 0.18rem rgba(127, 216, 255, 0.16),
+      0 14px 32px rgba(7, 20, 33, 0.38);
     backdrop-filter: blur(14px);
+    transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
   }
 
   .control-panel-toggle {
     z-index: 11;
+  }
+
+  .control-panel-toggle:hover,
+  .control-panel__toggle:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+    box-shadow:
+      0 0 0 0.22rem rgba(127, 216, 255, 0.2),
+      0 16px 36px rgba(7, 20, 33, 0.42);
   }
 
   .control-panel__section-title {

@@ -1,17 +1,22 @@
-import {useState} from 'react'; //состояние для react controls
+import {useEffect, useState} from 'react'; //состояние и события для react controls
 import {DeckGL} from '@deck.gl/react'; //основной компонент deck.gl
+import {OrbitViewport} from '@deck.gl/core'; //нужен для ручной работы стрелок
 import {INITIAL_CHUNKS, generateChunkGroups, normalizeChunkCount, normalizeSeedCount} from './mockChunks'; //стартовые чанки и генерация
 import {ControlPanel} from './components/control-panel/ControlPanel'; //левая панель управления
 import {HoverTooltip} from './components/hover-tooltip/HoverTooltip'; //tooltip по наведению
-import {COLOR_MODES, DECK_CONTROLLER, INITIAL_VIEW_STATE, ORBIT_VIEW} from './viewer/config'; //настройки viewer
+import {COLOR_MODES, DECK_CONTROLLER, INITIAL_VIEW_STATE, ORBIT_KEYBOARD_TRANSITION, ORBIT_VIEW} from './viewer/config'; //настройки viewer
 import {getColorModeLegend} from './viewer/colors'; //легенда для активного режима
 import {buildSceneGuides, getViewStateForChunks} from './viewer/scene-guides'; //сетка, оси и камера
 import {createSceneLayers} from './viewer/create-scene-layers'; //собираем слои deck.gl
 
 const INITIAL_CAMERA = getViewStateForChunks(INITIAL_CHUNKS, INITIAL_VIEW_STATE); //камера под стартовую сцену
 
+function isTypingTarget(target) {
+  return target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, button, [contenteditable="true"]'));
+}
+
 export default function App() {
-  const [isPanelOpen, setIsPanelOpen] = useState(false); //открыта ли панель
+  const [isPanelOpen, setIsPanelOpen] = useState(true); //открыта ли панель
   const [chunks, setChunks] = useState(INITIAL_CHUNKS); //текущий массив чанков
   const [colorMode, setColorMode] = useState('biome'); //текущий режим цвета
   const [selectedChunk, setSelectedChunk] = useState(INITIAL_CHUNKS[4]); //выбранный чанк
@@ -40,6 +45,71 @@ export default function App() {
   const resetCamera = () => { //возвращаем стартовую камеру
     setViewState(getViewStateForChunks(chunks, INITIAL_VIEW_STATE));
   };
+
+  const turnLeft = () => rotateCamera(12); //поворот камеры влево
+  const turnRight = () => rotateCamera(-12); //поворот камеры вправо
+  const tiltUp = () => tiltCamera(-6); //поднимаем камеру
+  const tiltDown = () => tiltCamera(6); //опускаем камеру
+
+  useEffect(() => {
+    const panCamera = (offsetX, offsetY) => {
+      setViewState((current) => {
+        const viewport = new OrbitViewport({
+          width: window.innerWidth,
+          height: window.innerHeight,
+          target: current.target,
+          zoom: current.zoom,
+          rotationOrbit: current.rotationOrbit,
+          rotationX: current.rotationX
+        });
+
+        const center = viewport.project(current.target);
+        const nextProps = viewport.panByPosition(current.target, [center[0] + offsetX, center[1] + offsetY]);
+
+        return {
+          ...current,
+          ...nextProps,
+          ...ORBIT_KEYBOARD_TRANSITION
+        };
+      });
+    };
+
+    const onKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) {
+        return;
+      }
+
+      switch (event.code) {
+        case 'ArrowLeft':
+        case 'KeyA':
+          event.preventDefault();
+          panCamera(50, 0); //влево по кнопке, а не наоборот
+          break;
+        case 'ArrowRight':
+        case 'KeyD':
+          event.preventDefault();
+          panCamera(-50, 0); //вправо по кнопке, а не наоборот
+          break;
+        case 'ArrowUp':
+        case 'KeyW':
+          event.preventDefault();
+          panCamera(0, 50); //вверх по кнопке, а не наоборот
+          break;
+        case 'ArrowDown':
+        case 'KeyS':
+          event.preventDefault();
+          panCamera(0, -50); //вниз по кнопке, а не наоборот
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 
   const handleGenerateChunks = () => { //делаем новый набор соседних групп
     const normalizedCount = normalizeChunkCount(chunkCount);
@@ -79,10 +149,10 @@ export default function App() {
           colorModes={COLOR_MODES}
           legendItems={legendItems}
           onColorModeChange={setColorMode}
-          onRotateLeft={() => rotateCamera(-12)}
-          onRotateRight={() => rotateCamera(12)}
-          onTiltUp={() => tiltCamera(6)}
-          onTiltDown={() => tiltCamera(-6)}
+          onRotateLeft={turnLeft}
+          onRotateRight={turnRight}
+          onTiltUp={tiltUp}
+          onTiltDown={tiltDown}
           onResetCamera={resetCamera}
           chunkCount={chunkCount}
           onChunkCountChange={setChunkCount}

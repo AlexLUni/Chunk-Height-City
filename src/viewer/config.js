@@ -1,6 +1,15 @@
-import {OrbitView} from '@deck.gl/core'; //3d view для нашей сцены
+import {LinearInterpolator, OrbitView} from '@deck.gl/core'; //3d view и плавные переходы
 
 export const ORBIT_VIEW = new OrbitView(); //один view на всю сцену
+export const ORBIT_KEYBOARD_TRANSITION = { //такая же плавность, как у OrbitController
+  transitionDuration: 300,
+  transitionInterpolator: new LinearInterpolator({
+    transitionProps: {
+      compare: ['target', 'zoom', 'rotationX', 'rotationOrbit'],
+      required: ['target', 'zoom']
+    }
+  })
+};
 
 export const INITIAL_VIEW_STATE = { //старт камеры
   target: [1, 1, 0],
@@ -15,4 +24,4 @@ export const COLOR_MODES = [ //режимы окраски чанков
   {id: 'height', label: 'Height'}
 ];
 
-export const DECK_CONTROLLER = {dragMode: 'rotate'}; //мышкой крутим сцену
+export const DECK_CONTROLLER = {dragMode: 'rotate', keyboard: false}; //мышкой крутим сцену, клавиши обрабатываем сами
